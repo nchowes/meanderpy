@@ -1,0 +1,44 @@
+# Settings for a submarine model. Anything left out of a config file gets the value shown here.
+# The name in (brackets) is the corresponding meanderpy argument. Defaults follow the submarine model in the notebook.
+system: submarine               # (model_type) picks the defaults for anything left out
+seed: null                      # (seed) null = random, and the seed used is recorded
+
+channel:
+  width_m: 200                  # (W, w)
+  depth_m: 6                    # (D, depths) one number, or a list with one value per step
+  slope: 0.01                   # (Sl)
+  n_bends: 30                   # (n_bends)
+  point_spacing_widths: 0.25    # (deltas, delta_s) times the channel width
+  padding_points: 50            # (pad)
+
+migration:
+  steps: 2000                   # (nit)
+  save_every: 20                # (saved_ts)
+  dt_years: 0.1                 # (dt)
+  cutoff_distance_widths: 1.5   # (crdist) times the channel width
+  friction: 0.011               # (Cfs) one number, or a list with one value per step
+  kl_m_per_year: 60             # (kl)
+  kv_m_per_s: 1.0e-12           # (kv) only matters in practice if bed_schedule is enabled
+  fluid_density_kg_m3: 1000     # (dens)
+  critical_slope: 0.001         # (Scr) only used if bed_schedule is not enabled
+  cfl_factor: 0.5               # (cfl_factor) null = no clamping
+  bed_schedule:
+    enabled: false              # (autoaggradation) true here means autoaggradation=False
+    incision_start_step: 500    # (t1)
+    lateral_start_step: 700     # (t2)
+    aggradation_start_step: 1200  # (t3)
+    aggradation_factor: 2.0     # (aggr_factor) sloping bed: multiplier, above 1 builds up. Flat bed: rate in m/s
+
+model_3d:
+  enabled: false                # true = also build a 3D model
+  area_m: null                  # required if enabled, e.g. {xmin: 4000, xmax: 6000, ymin: -1000, ymax: 1000}
+  cell_size_m: 10               # (dx) the area must be a whole number of cells
+  channel_depth_m: 15           # (h)
+  overbank_thickness_m: 4.0     # (h_mud) one number, or a list with one per saved channel
+  overbank_length_widths: 3.0   # (diff_scale) times the channel width
+  fine_rate_m_per_year: 0.0     # (v_fine)
+  coarse_rate_m_per_year: 4.0   # (v_coarse)
+  start_year: null              # (starttime) null = first saved channel
+  end_year: null                # (endtime) null = last saved channel
+  sand_thickness_m: 4.0         # (bth)
+  sand_cutoff_depth_m: 6.0      # (dcr)

@@ -26,5 +26,10 @@ setup(
         "License :: OSI Approved :: Apache Software License",
         "Operating System :: OS Independent",
     ],
-    extras_require={'xarray': ['xarray', 'h5netcdf']},
+    extras_require={
+        'xarray': ['xarray', 'h5netcdf'],
+        'cli': ['xarray>=2024.10', 'h5netcdf', 'typer', 'pyyaml'],
+    },
+    package_data={'meanderpy': ['templates/*.yaml']},
+    entry_points={'console_scripts': ['meanderpy=meanderpy.cli:app']},
 )

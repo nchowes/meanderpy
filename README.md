@@ -135,6 +135,31 @@ start = end - ds.channel_node_count.values[i]
 x, y = ds.channel_x[start:end], ds.channel_y[start:end]
 ```
 
+## Command line
+
+Simulations can also be run from a config file. This needs a few more packages: <code>pip install meanderpy[cli]</code>
+
+```bash
+meanderpy init fluvial                  # write config.yaml with all settings ('fluvial' or 'submarine')
+meanderpy run config.yaml --out run.nc  # run the model
+```
+
+A config file only needs the system and the settings that differ from the defaults:
+
+```yaml
+system: submarine
+seed: 42
+migration:
+  steps: 3000
+```
+
+The output has the channel belt, the 3D model (if enabled), and the full config, including the seed:
+
+```python
+belt = xr.open_dataset('run.nc', group='belt', engine='h5netcdf')
+model = xr.open_dataset('run.nc', group='model_3d', engine='h5netcdf')
+```
+
 ## Google Colab notebook
 
 If you don't want to deal with any local Python environments and installations, you should be able to run meanderpy in [this Google Colab notebook](https://colab.research.google.com/drive/1eZgGD_eXddaAeqxmI9guGIcTjjrLXmKO?usp=sharing).
