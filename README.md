@@ -17,6 +17,7 @@
 - numba
 - scikit-image
 - tqdm
+- h5py
 - jupyter
 
 ## Usage

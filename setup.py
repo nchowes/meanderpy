@@ -17,7 +17,7 @@ setup(
     url="https://github.com/zsylvester/meanderpy",
     download_url="https://github.com/zsylvester/meanderpy/archive/refs/tags/v{0}.tar.gz".format(VERSION),
     packages=find_namespace_packages(include=['meanderpy', 'meanderpy.*']),
-    install_requires=['numpy','matplotlib', 'scipy','numba','pillow','scikit-image','tqdm'],
+    install_requires=['numpy','matplotlib', 'scipy','numba','pillow','scikit-image','tqdm','h5py'],
     classifiers=[
         "Programming Language :: Python :: 3",
         "Topic :: Scientific/Engineering :: Physics",

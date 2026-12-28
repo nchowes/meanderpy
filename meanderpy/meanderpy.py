@@ -12,7 +12,6 @@ import time, sys
 import warnings
 import numba
 import matplotlib.colors as mcolors
-from matplotlib import cm
 from tqdm import trange
 import h5py
 from scipy.signal import savgol_filter
@@ -354,7 +353,7 @@ class ChannelBelt:
             ob_cmap = make_colormap([green,green,ob_crit,green,ob_color,1.0,ob_color]) # colormap for oxbows
             plt.fill([xmin,xmax,xmax,xmin],[ymin,ymin,ymax,ymax],color=(106/255.0,159/255.0,67/255.0))
         if plot_type == 'age':
-            age_cmap = cm.get_cmap('magma', len(times))
+            age_cmap = plt.get_cmap('magma', len(times))
         for i in range(0,len(times)):
             if times[i] in sclt:
                 ind = np.where(sclt==times[i])[0][0]
@@ -535,7 +534,7 @@ class ChannelBelt:
                 ob_cmap = make_colormap([green, green, ob_crit, green, ob_color, 1.0, ob_color])
 
             if plot_type == 'age':
-                age_cmap = cm.get_cmap('magma', len(times))
+                age_cmap = plt.get_cmap('magma', len(times))
 
             order = 0
             for i, t in enumerate(times):
@@ -912,7 +911,7 @@ def migrate_one_step(x,y,z,W,kl,dt,k,Cf,D,pad,pad1,omega=-1.0,gamma=2.5,deltas=N
     disp_x = R1[pad1:ns-pad+1]*dy_ds*dt
     disp_y = -R1[pad1:ns-pad+1]*dx_ds*dt
     # CFL stability check: clamp displacement if it exceeds threshold
-    if deltas is not None:
+    if deltas is not None and cfl_factor is not None:
         max_allowed = cfl_factor * deltas
         disp_magnitude = np.sqrt(disp_x**2 + disp_y**2)
         max_disp = np.max(disp_magnitude)
@@ -998,7 +997,7 @@ def migrate_one_step_w_bias(x,y,z,W,kl,dt,k,Cf,D,pad,pad1,omega=-1.0,gamma=2.5,d
     disp_x = R1[pad1:ns-pad+1] * dy_ds * dt + T[pad1:ns-pad+1] * dy_ds * dt * (np.sin(np.deg2rad(angle)) * dx_ds + np.cos(np.deg2rad(angle)) * dy_ds)
     disp_y = -R1[pad1:ns-pad+1] * dx_ds * dt - T[pad1:ns-pad+1] * dx_ds * dt * (np.sin(np.deg2rad(angle)) * dx_ds + np.cos(np.deg2rad(angle)) * dy_ds)
     # CFL stability check: clamp displacement if it exceeds threshold
-    if deltas is not None:
+    if deltas is not None and cfl_factor is not None:
         max_allowed = cfl_factor * deltas
         disp_magnitude = np.sqrt(disp_x**2 + disp_y**2)
         max_disp = np.max(disp_magnitude)
@@ -1432,7 +1431,7 @@ def dist_map(x, y, z, xmin, xmax, ymin, ymax, dx, delta_s):
     img = np.array(img)
     img = img[:,:,0]
     img[img==255] = 1 
-    img1 = morphology.dilation(img, morphology.square(2)).astype(np.uint8)
+    img1 = morphology.dilation(img, np.ones((2,2), dtype=np.uint8)).astype(np.uint8)
     if len(np.where(img1==0)[0])>0:
         x_pix, y_pix = eliminate_bad_pixels(img, img1)
         x_pix,y_pix = order_cl_pixels(x_pix, y_pix, img) 
@@ -1774,7 +1773,8 @@ def read_3d_chb_from_hdf5(model_type, fname):
     strat = np.array(model['strat'])
     facies = np.array(model['facies'])
     facies_code = {}
-    facies_code[int(np.array(model['point bar']))] = 'point bar'
+    sand = 'channel sand' if model_type == 'submarine' else 'point bar'
+    facies_code[int(np.array(model[sand]))] = sand
     facies_code[int(np.array(model['levee']))] = 'levee'
     dx = float(np.array(model['dx']))
     x = np.array(f['channels']['x'])

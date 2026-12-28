@@ -4,6 +4,7 @@ Tests for meanderpy core functions.
 Run with: pytest tests/test_meanderpy.py -v
 """
 
+import matplotlib.pyplot as plt
 import numpy as np
 import pytest
 import warnings
@@ -393,6 +394,42 @@ class TestChannelBelt:
 
         # Should have added channels
         assert len(chb.channels) > 1
+
+    def test_migrate_with_cfl_disabled(self):
+        """cfl_factor=None should disable clamping."""
+        ch = mp.generate_initial_channel(100, 5, 0.0, 25, 100, 5)
+        chb = mp.ChannelBelt(channels=[ch], cutoffs=[], cl_times=[0.0], cutoff_times=[])
+        nit, year = 6, 365 * 24 * 60 * 60.0
+        chb.migrate(nit, 5, 25, 100, 200, 5 * np.ones(nit), 0.01 * np.ones(nit),
+                    60.0 / year, 1e-11, 0.1 * year, 1000.0, cfl_factor=None)
+        assert len(chb.channels) == 2
+
+    def test_age_plot(self):
+        """The age plot should work with current Matplotlib versions."""
+        plt.switch_backend("Agg")
+        ch = mp.generate_initial_channel(100, 5, 0.0, 25, 100, 5)
+        chb = mp.ChannelBelt(channels=[ch, ch], cutoffs=[], cl_times=[0.0, 1.0], cutoff_times=[])
+        fig = chb.plot("age")
+        assert len(fig.axes[0].patches) == 3
+        plt.close(fig)
+
+
+class TestHDF5:
+    """Tests for saving and reading 3D models."""
+
+    @pytest.mark.parametrize("model_type, sand", [("fluvial", "point bar"), ("submarine", "channel sand")])
+    def test_roundtrip(self, tmp_path, model_type, sand):
+        """Both model types should survive a save and a read."""
+        ch = mp.Channel(np.arange(3.0), np.zeros(3), np.zeros(3), 100.0, 5.0)
+        facies_code = {1: sand, 2: "levee"}
+        chb_3d = mp.ChannelBelt3D(model_type, np.zeros((2, 2, 4)), np.zeros((2, 2, 3)),
+                                  np.array([1, 2]), facies_code, 10.0, [ch])
+        fname = str(tmp_path / "model.h5")
+        mp.save_3d_chb_to_hdf5(chb_3d, fname)
+        assert mp.read_3d_chb_from_hdf5(model_type, fname).facies_code == facies_code
+        other_type = "submarine" if model_type == "fluvial" else "fluvial"
+        with pytest.raises(KeyError):
+            mp.read_3d_chb_from_hdf5(other_type, fname)
 
 
 class TestChannel:
