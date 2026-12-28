@@ -372,6 +372,35 @@ class TestChannelBelt:
         assert len(chb.cutoffs) == 0
         assert chb.cl_times == [0.0]
 
+    def test_stored_channels_do_not_change(self):
+        """Later migration should not modify channels already in the belt."""
+        ch = mp.generate_initial_channel(100, 5, 0.0, 25, 100, 5)
+        x0, y0 = ch.x.copy(), ch.y.copy()
+        chb = mp.ChannelBelt(channels=[ch], cutoffs=[], cl_times=[0.0], cutoff_times=[])
+        self._migrate(chb, 6)
+        x1, y1 = chb.channels[1].x.copy(), chb.channels[1].y.copy()
+        self._migrate(chb, 6)
+        assert np.array_equal(chb.channels[0].x, x0) and np.array_equal(chb.channels[0].y, y0)
+        assert np.array_equal(chb.channels[1].x, x1) and np.array_equal(chb.channels[1].y, y1)
+
+    def test_continued_run_matches_single_run(self):
+        """Continuing from a saved channel should give the same result as one longer run."""
+        ch = mp.generate_initial_channel(100, 5, 0.0, 25, 100, 5)
+        single, continued = [mp.ChannelBelt([mp.Channel(ch.x.copy(), ch.y.copy(), ch.z.copy(), ch.W, ch.D)],
+                                            [], [0.0], []) for _ in range(2)]
+        self._migrate(single, 12, saved_ts=11) # saved after 12 steps
+        # saved after 6 steps; the 7th step is not saved, so the second call restarts from 6:
+        self._migrate(continued, 7)
+        self._migrate(continued, 6) # saved after 6 + 6 steps
+        assert np.array_equal(single.channels[1].x, continued.channels[2].x)
+        assert np.array_equal(single.channels[1].y, continued.channels[2].y)
+
+    @staticmethod
+    def _migrate(chb, nit, saved_ts=5):
+        year = 365 * 24 * 60 * 60.0
+        chb.migrate(nit, saved_ts, 25, 100, 200, 5 * np.ones(nit), 0.01 * np.ones(nit),
+                    60.0 / year, 1e-11, 0.1 * year, 1000.0)
+
     def test_channelbelt_migrate_short(self):
         """Short migration should complete without error."""
         W, D, Sl, deltas, pad, n_bends = 100, 5, 0.0, 25, 100, 5

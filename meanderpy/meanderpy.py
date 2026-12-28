@@ -895,6 +895,7 @@ def migrate_one_step(x,y,z,W,kl,dt,k,Cf,D,pad,pad1,omega=-1.0,gamma=2.5,deltas=N
         New y-coordinates of centerline after migration.
     """
 
+    x = x.copy(); y = y.copy() # do not modify the input arrays
     ns=len(x)
     curv = compute_curvature(x,y)
     dx, dy, dz, ds, s = compute_derivatives(x,y,z)
@@ -978,6 +979,7 @@ def migrate_one_step_w_bias(x,y,z,W,kl,dt,k,Cf,D,pad,pad1,omega=-1.0,gamma=2.5,d
     y : array_like
         New y-coordinates of centerline after migration.
     """
+    x = x.copy(); y = y.copy() # do not modify the input arrays
     ns=len(x)
     curv = compute_curvature(x,y)
     dx, dy, dz, ds, s = compute_derivatives(x,y,z)
