@@ -27,8 +27,8 @@ setup(
         "Operating System :: OS Independent",
     ],
     extras_require={
-        'xarray': ['xarray', 'h5netcdf'],
-        'cli': ['xarray>=2024.10', 'h5netcdf', 'typer', 'pyyaml'],
+        'xarray': ['xarray', 'h5netcdf', 'h5py'],
+        'cli': ['xarray>=2024.10', 'h5netcdf', 'h5py', 'typer', 'pyyaml'],
     },
     package_data={'meanderpy': ['templates/*.yaml']},
     entry_points={'console_scripts': ['meanderpy=meanderpy.cli:app']},
