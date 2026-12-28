@@ -149,6 +149,18 @@ class TestCommands:
         assert (tmp_path / "run.nc").read_text() == "important"
         assert run_cli(tmp_path, small_config(), "run.nc", "--overwrite").exit_code == 0
 
+    @pytest.mark.parametrize("start, n_warnings", [(19, 0), (20, 1)])
+    def test_warning_if_bed_schedule_never_starts(self, start, n_warnings, tmp_path):
+        """With 21 steps, the last step index is 20, and incision starts after 'incision_start_step'."""
+        config = small_config()
+        config["migration"]["bed_schedule"] = {"enabled": True, "incision_start_step": start}
+        result = run_cli(tmp_path, config)
+        assert result.exit_code == 0
+        assert len(json.loads(result.stdout)["warnings"]) == n_warnings
+        assert ("Warning: " in result.stderr) == bool(n_warnings)
+        with xr.open_dataset(tmp_path / "run.nc", group="belt", engine="h5netcdf") as ds:
+            assert bool((ds.channel_z == 0).all()) # the last saved channel is from step index 10
+
     def test_folder_as_output_fails(self, tmp_path):
         result = run_cli(tmp_path, small_config(), "", "--overwrite")
         assert result.exit_code == 1

@@ -56,6 +56,8 @@ def run(config: Path = typer.Argument(..., help='Name of the config file.'),
         os.replace(temporary, out)
     finally:
         temporary.unlink(missing_ok=True)
+    for message in summary['warnings']:
+        typer.echo(f'Warning: {message}', err=True)
     typer.echo(json.dumps({'output': str(out), **summary}))
     if summary['model_3d_error']:
         _fail(f"the 3D model failed ({summary['model_3d_error']}), but the channel belt was saved; "
@@ -84,6 +86,10 @@ def run_model(config):
     np.random.seed(config['seed'])
     chb, clamped_steps = _migrate(config)
     datasets = {'/belt': chb.to_xarray()}
+    messages = []
+    m = config['migration']
+    if m['bed_schedule']['enabled'] and m['bed_schedule']['incision_start_step'] >= m['steps'] - 1:
+        messages.append('the bed schedule never starts, because incision_start_step is not reached')
     model_3d_error = None
     if config['model_3d']['enabled']:
         try:
@@ -97,6 +103,7 @@ def run_model(config):
         'end_year': chb.cl_times[-1], # steps after the last saved channel are not in the output
         'clamped_steps': clamped_steps,
         'has_nan': any(bool(v.isnull().any()) for ds in datasets.values() for v in ds.data_vars.values()),
+        'warnings': messages,
         'model_3d_error': model_3d_error,
         'runtime_seconds': round(time.perf_counter() - start, 2),
     }
