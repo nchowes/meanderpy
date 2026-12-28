@@ -116,6 +116,25 @@ This function also plots the basal erosional surface and the final topographic s
 
 <img src="https://raw.githubusercontent.com/zsylvester/meanderpy/master/fluvial_meanderpy_example_section.png" width="900">
 
+## Export to xarray and NetCDF
+
+Channel belts and 3D models can be converted to [xarray](https://xarray.dev) datasets, with named dimensions and units, and saved as NetCDF files. This needs two more packages: <code>pip install meanderpy[xarray]</code>
+
+```python
+ds = chb.to_xarray()
+ds.to_netcdf('channel_belt.nc', engine='h5netcdf')
+ds_3d = chb_3d.to_xarray(extent=(xmin, xmax, ymin, ymax))
+ds_3d.strat.isel(strat_surface=-1).plot() # map of final surface
+```
+
+Centerlines have different lengths, so they are stored one after the other. To get the i-th channel:
+
+```python
+end = ds.channel_node_count.values.cumsum()[i]
+start = end - ds.channel_node_count.values[i]
+x, y = ds.channel_x[start:end], ds.channel_y[start:end]
+```
+
 ## Google Colab notebook
 
 If you don't want to deal with any local Python environments and installations, you should be able to run meanderpy in [this Google Colab notebook](https://colab.research.google.com/drive/1eZgGD_eXddaAeqxmI9guGIcTjjrLXmKO?usp=sharing).

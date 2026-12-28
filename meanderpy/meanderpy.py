@@ -169,6 +169,27 @@ class ChannelBelt3D:
         ax3.tick_params(bottom=False,top=False,left=False,right=False,labelbottom=False,labelleft=False)
         return fig1, fig2, fig3
 
+    def to_xarray(self, extent=None):
+        """
+        Convert to an xarray Dataset (requires xarray).
+
+        Parameters
+        ----------
+        extent : tuple of float, optional
+            Model domain (xmin, xmax, ymin, ymax), as returned by 'build_3d_model'. If not given, the
+            x and y coordinates start at 0.
+
+        Returns
+        -------
+        xarray.Dataset
+            Dataset with topographic and stratigraphic surfaces, and facies.
+        """
+        if __package__:
+            from .export import channel_belt_3d_to_xarray
+        else: # meanderpy.py was imported directly, e.g., from a notebook in the same folder
+            from export import channel_belt_3d_to_xarray
+        return channel_belt_3d_to_xarray(self, extent)
+
 class ChannelBelt:
     """class for ChannelBelt objects"""
 
@@ -296,6 +317,21 @@ class ChannelBelt:
                 self.cl_times.append(last_cl_time+(itn+1)*dt/(365*24*60*60.0))
                 channel = Channel(x,y,z,W,D) # create channel object
                 self.channels.append(channel)
+
+    def to_xarray(self):
+        """
+        Convert to an xarray Dataset (requires xarray).
+
+        Returns
+        -------
+        xarray.Dataset
+            Dataset with channel and cutoff centerlines, widths, depths and times.
+        """
+        if __package__:
+            from .export import channel_belt_to_xarray
+        else: # meanderpy.py was imported directly, e.g., from a notebook in the same folder
+            from export import channel_belt_to_xarray
+        return channel_belt_to_xarray(self)
 
     def plot(self, plot_type, pb_age=20, ob_age=60, end_time=None, n_channels=None):
         """

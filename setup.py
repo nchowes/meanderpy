@@ -26,4 +26,5 @@ setup(
         "License :: OSI Approved :: Apache Software License",
         "Operating System :: OS Independent",
     ],
+    extras_require={'xarray': ['xarray', 'h5netcdf']},
 )
