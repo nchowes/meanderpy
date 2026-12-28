@@ -159,7 +159,7 @@ class TestCommands:
         assert len(json.loads(result.stdout)["warnings"]) == n_warnings
         assert ("Warning: " in result.stderr) == bool(n_warnings)
         with xr.open_dataset(tmp_path / "run.nc", group="belt", engine="h5netcdf") as ds:
-            assert bool((ds.channel_z == 0).all()) # the last saved channel is from step index 10
+            assert bool((ds.channel_z == 0).all()) == bool(n_warnings) # the bed only moves if it starts
 
     def test_folder_as_output_fails(self, tmp_path):
         result = run_cli(tmp_path, small_config(), "", "--overwrite")
