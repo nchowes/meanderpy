@@ -18,7 +18,7 @@ migration:
   cutoff_distance_widths: 1.5   # (crdist) times the channel width
   friction: 0.011               # (Cfs) one number, or a list with one value per step
   kl_m_per_year: 60             # (kl)
-  kv_m_per_s: 1.0e-12           # (kv) only matters in practice if bed_schedule is enabled
+  kv_m_per_s: 1.0e-12           # (kv) used by bed_schedule; if that is off, only where bed slope is above 0.001 (rare)
   fluid_density_kg_m3: 1000     # (dens)
   critical_slope: 0.001         # (Scr) only used if bed_schedule is not enabled
   cfl_factor: 0.5               # (cfl_factor) null = no clamping
