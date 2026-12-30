@@ -50,10 +50,13 @@ def run(config: Path = typer.Argument(..., help='Name of the config file.'),
     except ConfigError as e:
         _fail(e)
     datasets, summary = run_model(settings)
-    temporary = out.with_name(out.name + '.tmp') # so that a failed save does not affect an existing file
+    # so that a failed save does not affect an existing file; the name is random, so it is not in use yet:
+    temporary = out.with_name(f'{out.name}.{secrets.token_hex(4)}.tmp')
     try:
         xr.DataTree.from_dict(datasets).to_netcdf(temporary, engine='h5netcdf')
         os.replace(temporary, out)
+    except OSError as e:
+        _fail(f'cannot save {out}: {e}')
     finally:
         temporary.unlink(missing_ok=True)
     for message in summary['warnings']:
@@ -168,6 +171,8 @@ def _check_output(out, overwrite):
         _fail(f'{out} already exists; use --overwrite to replace it')
     if not out.parent.is_dir():
         _fail(f'folder {out.parent} does not exist')
+    if not os.access(out.parent, os.W_OK):
+        _fail(f'folder {out.parent} is not writable')
 
 
 def _fail(message):

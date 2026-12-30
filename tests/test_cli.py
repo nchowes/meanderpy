@@ -24,7 +24,7 @@ from typer.testing import CliRunner
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from meanderpy import meanderpy as mp
+from meanderpy import cli, meanderpy as mp
 from meanderpy.cli import app
 from meanderpy.config import SYSTEMS, ConfigError, complete_config, saved_times, template_text
 
@@ -182,9 +182,24 @@ class TestCommands:
             raise OSError("disk is full")
         (tmp_path / "run.nc").write_text("important")
         monkeypatch.setattr(xr.DataTree, "to_netcdf", fail)
-        assert run_cli(tmp_path, small_config(), "run.nc", "--overwrite").exit_code == 1
+        result = run_cli(tmp_path, small_config(), "run.nc", "--overwrite")
+        assert result.exit_code == 1
+        assert "disk is full" in result.stderr
         assert (tmp_path / "run.nc").read_text() == "important"
         assert sorted(os.listdir(tmp_path)) == ["config.yaml", "run.nc"]
+
+    def test_other_files_are_kept(self, tmp_path):
+        (tmp_path / "run.nc.tmp").write_text("important")
+        assert run_cli(tmp_path, small_config()).exit_code == 0
+        assert (tmp_path / "run.nc.tmp").read_text() == "important"
+        assert sorted(os.listdir(tmp_path)) == ["config.yaml", "run.nc", "run.nc.tmp"]
+
+    def test_folder_that_is_not_writable_fails_before_the_run(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(cli, "run_model", lambda config: pytest.fail("the simulation ran"))
+        monkeypatch.setattr(os, "access", lambda path, mode: mode != os.W_OK)
+        result = run_cli(tmp_path, small_config())
+        assert result.exit_code == 1
+        assert "not writable" in result.stderr
 
     def test_number_of_cells_is_not_affected_by_rounding(self, tmp_path):
         area = {"xmin": 1000, "xmax": 2100, "ymin": -550, "ymax": 550} # 1100/4.4 = 249.99999999999997
